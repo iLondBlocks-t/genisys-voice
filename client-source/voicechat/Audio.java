@@ -13,6 +13,7 @@ public final class Audio {
     public static final int RATE = 16000;
     private final Mixer mixer;
     private volatile VoiceClient client;
+    private volatile RelayClient relay;
     private volatile boolean talking;       // push to talk pressed, or open mic enabled
     private volatile boolean openMic;
     private volatile boolean muted;
@@ -25,6 +26,12 @@ public final class Audio {
 
     public Audio(Mixer m) { mixer = m; }
     public void setClient(VoiceClient c) { client = c; }
+    public void setRelay(RelayClient r) { relay = r; }
+    /** UDP first; when the game-port voice is not connected the frame goes through the relay instead. */
+    private void out(VoiceClient c, short[] f) {
+        if (c != null && c.getState() == VoiceClient.CONNECTED) { c.sendFrame(f, 0); return; }
+        RelayClient r = relay; if (r != null) r.sendFrame(f, 0);
+    }
     public void setTalking(boolean t) { talking = t; }
     public void setOpenMic(boolean o) { openMic = o; }
     public void setMuted(boolean m) { muted = m; }
@@ -73,10 +80,10 @@ public final class Audio {
                     if (muted) { vad.reset(); sendingNow = false; continue; }
                     short[][] fr = vad.process(f, f.length);   // noise gate, hangover, pre-roll
                     sendingNow = vad.isOpen();
-                    if (c != null) for (int k = 0; k < fr.length; k++) c.sendFrame(fr[k], 0);
+                    for (int k = 0; k < fr.length; k++) out(c, fr[k]);
                 } else {
                     sendingNow = talking;
-                    if (talking && c != null) c.sendFrame(f, 0);
+                    if (talking) out(c, f);
                 }
             }
         } catch (Throwable t) {

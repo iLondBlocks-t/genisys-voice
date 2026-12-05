@@ -27,7 +27,7 @@ public class VoiceApp extends Application implements Application.ActivityLifecyc
         try {
             if (overlay == null) overlay = new VoiceOverlay(a);
             overlay.onResume();
-            Updater.maybeCheck(a, false);
+            Updater.onResume(a);
         } catch (Throwable t) { Diag.err("overlay resume", t); Diag.toast("Voice mod error: " + t); }
     }
     public void onActivityPaused(Activity a) { if (isGame(a) && overlay != null) try { overlay.onPause(); } catch (Throwable t) { Diag.err("overlay pause", t); } }
