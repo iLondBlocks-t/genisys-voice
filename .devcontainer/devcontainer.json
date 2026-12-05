@@ -1,7 +1,8 @@
 {
   "name": "genisys-voice-relay",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:20",
+  "features": {"ghcr.io/devcontainers/features/sshd:1": {"version": "latest"}},
   "forwardPorts": [8080],
   "portsAttributes": {"8080": {"label": "voice relay", "onAutoForward": "silent"}},
-  "postStartCommand": "bash .devcontainer/start.sh"
+  "postStartCommand": "setsid nohup bash .devcontainer/start.sh > /tmp/start.log 2>&1 < /dev/null &"
 }
